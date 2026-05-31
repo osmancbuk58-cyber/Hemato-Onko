@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="description" content="Pediatrik onkoloji cep aracı">
+<title>Onko · Cep</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-elev: #161b22;
+    --bg-elev-2: #1c232c;
+    --border: #2a3038;
+    --text: #e6edf3;
+    --text-mute: #8b949e;
+    --text-dim: #6e7681;
+    --accent: #7ee2c1;
+    --accent-dim: #4d9b86;
+    --warn: #d4a574;
+    --warn-dim: #8a6f4d;
+    --crit: #e06c75;
+    --info: #79c0ff;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans); background: var(--bg);
+    color: var(--text); line-height: 1.5;
+    min-height: 100vh; padding-bottom: env(safe-area-inset-bottom);
+    -webkit-tap-highlight-color: transparent;
+  }
+  header {
+    border-bottom: 1px solid var(--border); background: var(--bg);
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .header-inner { max-width: 880px; margin: 0 auto; padding: 12px 16px 0; }
+  .brand {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 10px; margin-bottom: 10px;
+  }
+  .brand-left { display: flex; align-items: baseline; gap: 10px; }
+  .brand-mark {
+    font-family: var(--mono); font-weight: 700; font-size: 17px;
+    color: var(--warn); letter-spacing: -0.02em;
+  }
+  .brand-mark::before { content: '▍'; margin-right: 6px; color: var(--warn); }
+  .brand-sub {
+    font-family: var(--mono); font-size: 11px; color: var(--text-dim);
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .btn-reset {
+    background: none; border: 1px solid var(--border); color: var(--text-mute);
+    font-family: var(--mono); font-size: 11px; padding: 5px 10px;
+    border-radius: 5px; cursor: pointer; letter-spacing: 0.04em;
+  }
+  .btn-reset:hover { border-color: var(--warn); color: var(--warn); }
+
+  .kg-bar {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px; margin-bottom: 10px;
+  }
+  .kg-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px; align-items: center;
+  }
+  .kg-field { display: flex; flex-direction: column; gap: 3px; }
+  .kg-field label {
+    font-family: var(--mono); font-size: 9.5px; color: var(--text-dim);
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .kg-field input {
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--warn); padding: 6px 9px; border-radius: 4px;
+    font-family: var(--mono); font-size: 14px; font-weight: 600;
+    -webkit-appearance: none; appearance: none; width: 100%;
+  }
+  .kg-field input:focus { outline: none; border-color: var(--warn-dim); }
+  .bsa-display {
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    padding: 6px 9px;
+    font-family: var(--mono); font-size: 14px; font-weight: 600;
+    color: var(--accent);
+    display: flex; align-items: baseline; gap: 6px;
+  }
+  .bsa-display .lbl {
+    font-size: 9.5px; color: var(--text-dim);
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+
+  .tabs {
+    display: flex; gap: 0; overflow-x: auto; scrollbar-width: none;
+    margin: 0 -16px; padding: 0 16px;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    background: none; border: none; color: var(--text-mute);
+    font-family: var(--mono); font-size: 12px; font-weight: 500;
+    padding: 10px 12px; cursor: pointer; border-bottom: 2px solid transparent;
+    white-space: nowrap; letter-spacing: 0.02em;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--warn); border-bottom-color: var(--warn); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 16px 16px 80px; }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade 0.15s ease-out; }
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px; margin-bottom: 12px;
+  }
+  .card-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 12px; gap: 12px;
+  }
+  .card-title {
+    font-family: var(--mono); font-size: 12px; font-weight: 600;
+    color: var(--text); letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .card-tag {
+    font-family: var(--mono); font-size: 10px; color: var(--text-dim);
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+
+  .sub-head {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    color: var(--warn); letter-spacing: 0.05em; text-transform: uppercase;
+    margin: 14px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sub-head:first-child { margin-top: 0; }
+
+  .input-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 540px) {
+    .input-grid { grid-template-columns: 1fr; }
+  }
+  .input-row { display: flex; flex-direction: column; gap: 5px; }
+  .input-row label {
+    font-family: var(--mono); font-size: 10.5px; color: var(--text-mute);
+    letter-spacing: 0.03em;
+  }
+  .input-row input, .input-row select {
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); padding: 8px 10px; border-radius: 5px;
+    font-family: var(--mono); font-size: 14px;
+    -webkit-appearance: none; appearance: none; width: 100%;
+  }
+  .input-row input:focus, .input-row select:focus { outline: none; border-color: var(--warn-dim); }
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+
+  .result-box {
+    background: var(--bg-elev-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 14px;
+    margin-top: 10px;
+  }
+  .result-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 5px 0;
+  }
+  .result-lbl {
+    font-family: var(--mono); font-size: 11px; color: var(--text-mute);
+    letter-spacing: 0.04em;
+  }
+  .result-val {
+    font-family: var(--mono); font-size: 15px; font-weight: 600;
+    color: var(--warn);
+  }
+
+  .badge {
+    display: inline-block; padding: 4px 11px; border-radius: 4px;
+    font-family: var(--mono); font-size: 12px; font-weight: 600;
+    letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+  }
+  .badge.ok    { background: rgba(126, 226, 193, 0.15); color: var(--accent); }
+  .badge.warn  { background: rgba(212, 165, 116, 0.15); color: var(--warn); }
+  .badge.crit  { background: rgba(224, 108, 117, 0.15); color: var(--crit); }
+  .badge.info  { background: rgba(121, 192, 255, 0.15); color: var(--info); }
+  .badge.mute  { background: rgba(139, 148, 158, 0.1); color: var(--text-mute); }
+
+  .alert {
+    padding: 10px 12px; border-radius: 6px;
+    font-size: 12.5px; line-height: 1.55;
+    margin: 10px 0;
+  }
+  .alert.warn { background: rgba(212, 165, 116, 0.08); border-left: 3px solid var(--warn); color: var(--warn); }
+  .alert.crit { background: rgba(224, 108, 117, 0.08); border-left: 3px solid var(--crit); color: var(--crit); }
+  .alert.info { background: rgba(121, 192, 255, 0.08); border-left: 3px solid var(--info); color: var(--info); }
+  .alert.ok { background: rgba(126, 226, 193, 0.08); border-left: 3px solid var(--accent); color: var(--accent); }
+  .alert strong { color: var(--text); }
+  .alert .num { font-family: var(--mono); color: var(--text); font-weight: 600; }
+
+  .note {
+    font-size: 12.5px; color: var(--text-mute);
+    line-height: 1.6; margin: 8px 0;
+  }
+  .note strong { color: var(--text); }
+  .note .num { font-family: var(--mono); color: var(--warn); font-weight: 600; }
+  .note ul { margin: 6px 0 0 18px; padding: 0; }
+  .note li { margin-bottom: 3px; }
+
+  .small-note {
+    font-family: var(--mono); font-size: 10.5px; color: var(--text-dim);
+    margin-top: 8px; line-height: 1.5;
+  }
+
+  .pick {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 8px 12px;
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .pick:hover { border-color: var(--warn); }
+  .pick input {
+    width: 18px; height: 18px; flex-shrink: 0; cursor: pointer;
+    accent-color: var(--warn);
+  }
+  .pick label {
+    font-size: 13px; color: var(--text); flex: 1; cursor: pointer;
+    margin: 0;
+  }
+  .pick:has(input:checked) {
+    border-color: var(--warn); background: rgba(212, 165, 116, 0.05);
+  }
+  .pick:has(input:checked) label { color: var(--warn); font-weight: 500; }
+
+  .dose-row {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 8px 0; gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .dose-row:last-child { border-bottom: none; }
+  .dose-name {
+    font-size: 13px; color: var(--text); font-weight: 500;
+  }
+  .dose-name .meta {
+    display: block;
+    font-family: var(--mono); font-size: 10.5px;
+    color: var(--text-dim); font-weight: 400;
+    margin-top: 2px;
+  }
+  .dose-val {
+    font-family: var(--mono); font-size: 14px;
+    font-weight: 600; color: var(--warn);
+    text-align: right; white-space: nowrap;
+  }
+  .dose-val.mute { color: var(--text-mute); font-size: 12px; }
+
+  .ribbon {
+    display: inline-block; padding: 3px 9px; border-radius: 4px;
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    letter-spacing: 0.05em; text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .ribbon.ok { background: rgba(126, 226, 193, 0.15); color: var(--accent); }
+  .ribbon.warn { background: rgba(212, 165, 116, 0.15); color: var(--warn); }
+  .ribbon.crit { background: rgba(224, 108, 117, 0.15); color: var(--crit); }
+
+  .ref-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 11.5px;
+  }
+  .ref-table th, .ref-table td {
+    padding: 6px 8px; border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .ref-table th {
+    font-family: var(--mono); font-size: 10px;
+    color: var(--text-dim); font-weight: 500;
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .ref-table td {
+    font-family: var(--mono); color: var(--text-mute);
+  }
+  .ref-table td:first-child { color: var(--text); }
+
+  .foot {
+    text-align: center; padding: 24px 16px;
+    font-family: var(--mono); font-size: 10.5px;
+    color: var(--text-dim); letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-left">
+        <span class="brand-mark">onko · cep</span>
+        <span class="brand-sub">pediatri hemato-onko</span>
+      </div>
+      <button class="btn-reset" onclick="resetAll()">Sıfırla</button>
+    </div>
+
+    <div class="kg-bar">
+      <div class="kg-row">
+        <div class="kg-field">
+          <label>Kilo (kg)</label>
+          <input type="number" id="kg" step="any" inputmode="decimal" placeholder="0">
+        </div>
+        <div class="kg-field">
+          <label>BSA (m²) · Costeff</label>
+          <div class="bsa-display"><span id="bsa-val">—</span></div>
+        </div>
+        <div class="kg-field">
+          <label>Yaş (yıl) <span style="color:var(--text-dim); font-weight:400;">opsiyonel</span></label>
+          <input type="number" id="age" step="any" inputmode="decimal" placeholder="—">
+        </div>
+      </div>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="fn">FN</button>
+      <button class="tab" data-tab="tls">TLS</button>
+      <button class="tab" data-tab="acil">Aciller</button>
+      <button class="tab" data-tab="trans">Transfüzyon</button>
+      <button class="tab" data-tab="destek">Destek</button>
+      <button class="tab" data-tab="tani">Tanısal</button>
+      <button class="tab" data-tab="ref">Referans</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ========== 1. FN ========== -->
+  <section class="panel active" id="panel-fn">
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">ANC + Ateş</div>
+        <span class="card-tag">Süre takibi</span>
+      </div>
+
+      <div class="input-grid">
+        <div class="input-row">
+          <label>ANC <span style="color:var(--text-dim);">(cihazdan, ×10³/μL ya da /μL)</span></label>
+          <input type="number" id="anc" step="any" inputmode="decimal" placeholder="örn. 0.4 veya 400">
+        </div>
+        <div class="input-row">
+          <label>İlk ateş (tarih + saat)</label>
+          <input type="datetime-local" id="fever-start">
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="result-row">
+          <span class="result-lbl">ANC değeri</span>
+          <span class="result-val" id="anc-val">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-lbl">Sınıflama</span>
+          <span class="badge mute" id="anc-cat">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-lbl">Ateş başlangıcından</span>
+          <span class="result-val" id="fever-elapsed">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-lbl">Beklenen nötropeni</span>
+          <span class="badge mute" id="dur-cat">—</span>
+        </div>
+      </div>
+
+      <div class="alert" id="fn-alert" style="display:none;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Yüksek Risk Belirteçleri</div>
+        <span class="card-tag">İşaretle</span>
+      </div>
+      <div class="note">Bir tanesi bile varsa karbapenem düşün, vankomisin ekleme eşiği düş.</div>
+
+      <div class="pick"><input type="checkbox" id="r-deep"><label for="r-deep">Derin nötropeni (ANC &lt; 200) ya da beklenen süre &gt; 7 gün</label></div>
+      <div class="pick"><input type="checkbox" id="r-aml"><label for="r-aml">AML / relaps lösemi / KİT sonrası / kontrolsüz malignite</label></div>
+      <div class="pick"><input type="checkbox" id="r-htn"><label for="r-htn">Hipotansiyon / şok bulgusu / mental değişiklik</label></div>
+      <div class="pick"><input type="checkbox" id="r-sol"><label for="r-sol">Solunum sıkıntısı / hipoksi / yeni infiltrat</label></div>
+      <div class="pick"><input type="checkbox" id="r-muk"><label for="r-muk">Ağır mukozit (oral alım yok / gram negatif risk)</label></div>
+      <div class="pick"><input type="checkbox" id="r-gis"><label for="r-gis">Karın ağrısı / ishal / tiflitis şüphesi</label></div>
+      <div class="pick"><input type="checkbox" id="r-hat"><label for="r-hat">Hat / port enfeksiyon şüphesi (kızarık, akıntı, hat boyu ağrı)</label></div>
+      <div class="pick"><input type="checkbox" id="r-mrsa"><label for="r-mrsa">Cilt-yumuşak doku enfeksiyon / MRSA kolonizasyonu</label></div>
+
+      <div class="alert" id="r-alert" style="display:none;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Ampirik Tedavi Mantığı</div>
+      </div>
+      <div class="sub-head">Standart Başlangıç (Tüm Hastalar)</div>
+      <div class="note">
+        <strong>Monoterapi (ilk seçenek):</strong> piperasilin-tazobaktam veya seftazidim veya sefepim · ≤ 1 saat içinde<br>
+        <strong>Karbapenem (yüksek risk):</strong> meropenem · penisilin alerjisi, son 90 günde ESBL/CRO öyküsü, ağır sepsis
+      </div>
+
+      <div class="sub-head">Vankomisin Eklenir</div>
+      <div class="note">
+        <ul>
+          <li>Hipotansiyon / sepsis / mental değişiklik</li>
+          <li>Cilt-yumuşak doku enfeksiyonu, hat enfeksiyon şüphesi</li>
+          <li>Ağır mukozit (viridans streptokok riski)</li>
+          <li>MRSA kolonizasyonu</li>
+          <li>Bilinen Gr+ pozitif kültür</li>
+        </ul>
+        Rutin eklenmez. 48-72 saatte kültür negatif + klinik iyi → kes.
+      </div>
+
+      <div class="sub-head">48–72 Saat Devam Eden Ateş</div>
+      <div class="note">
+        <ul>
+          <li>Yeniden klinik değerlendirme (yeni odak ara)</li>
+          <li>Kan kültürü tekrarla</li>
+          <li>Akciğer BT (özellikle uzun nötropeni)</li>
+          <li>Antibiyotik genişletme: monoterapi → kombinasyon, ya da karbapeneme geçiş</li>
+          <li>Vankomisin eklenmemişse şimdi düşün</li>
+        </ul>
+      </div>
+
+      <div class="sub-head">4–7 Gün Devam Eden Ateş</div>
+      <div class="alert warn">
+        <strong>Ampirik antifungal başla.</strong> Lipozomal amfoterisin B veya kaspofungin. Akciğer + sinüs BT, galaktomannan, β-D-glukan.
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 2. TLS ========== -->
+  <section class="panel" id="panel-tls">
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Risk Sınıflama</div>
+        <span class="card-tag">Hastalık + WBC</span>
+      </div>
+
+      <div class="input-row" style="margin-bottom:12px;">
+        <label>Tanı / hastalık</label>
+        <select id="tls-dx">
+          <option value="">— seç —</option>
+          <option value="high">Burkitt / B-ALL t(8;14) / T-LBL</option>
+          <option value="high">AML WBC &gt; 100.000</option>
+          <option value="high">ALL WBC &gt; 100.000</option>
+          <option value="high">Organ infiltrasyonu yaygın (KC, böbrek)</option>
+          <option value="mid">ALL WBC 50–100.000</option>
+          <option value="mid">AML WBC 25–100.000</option>
+          <option value="mid">DLBCL / agresif olmayan NHL</option>
+          <option value="mid">Hodgkin agresif (bulky)</option>
+          <option value="low">KLL benzeri (pediatride nadir)</option>
+          <option value="low">Solid tümör çoğunluğu</option>
+          <option value="low">Hodgkin standart</option>
+        </select>
+      </div>
+
+      <div class="alert" id="tls-risk-alert" style="display:none;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Cairo-Bishop Kriterleri</div>
+        <span class="card-tag">Lab TLS</span>
+      </div>
+      <div class="note">Kemo başlamadan 3 gün önce - sonra 7 gün arasında, 2 veya daha fazla parametre.</div>
+
+      <div class="pick"><input type="checkbox" class="cb-lab"><label>Ürik asit ≥ 8 mg/dL (veya başlangıçtan %25 artış)</label></div>
+      <div class="pick"><input type="checkbox" class="cb-lab"><label>Potasyum ≥ 6 mEq/L (veya başlangıçtan %25 artış)</label></div>
+      <div class="pick"><input type="checkbox" class="cb-lab"><label>Fosfat ≥ 6.5 mg/dL (çocuk; veya %25 artış)</label></div>
+      <div class="pick"><input type="checkbox" class="cb-lab"><label>Kalsiyum ≤ 7 mg/dL (veya başlangıçtan %25 düşüş)</label></div>
+
+      <div class="alert" id="cb-result" style="display:none;"></div>
+
+      <div class="sub-head">Klinik TLS</div>
+      <div class="note">Lab TLS + en az bir:</div>
+      <div class="pick"><input type="checkbox" class="cb-klinik"><label>Kreatinin ≥ 1.5 × yaş üst sınırı</label></div>
+      <div class="pick"><input type="checkbox" class="cb-klinik"><label>Aritmi (EKG değişikliği) / ani ölüm</label></div>
+      <div class="pick"><input type="checkbox" class="cb-klinik"><label>Nöbet</label></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Profilaksi</div>
+        <span class="card-tag">Hidrasyon + ürikolitik</span>
+      </div>
+
+      <div class="sub-head">Hidrasyon</div>
+      <div class="dose-row">
+        <div class="dose-name">3 L/m²/gün hedef
+          <span class="meta">D5 + %0.45 NaCl veya izotonik · K ve Ca İÇERMEYEN</span>
+        </div>
+        <div class="dose-val" id="tls-fluid">— <span style="display:block; font-size:10.5px; color:var(--text-dim);">mL/gün</span></div>
+      </div>
+      <div class="dose-row">
+        <div class="dose-name">İdrar çıkışı hedef
+          <span class="meta">≥ 100 mL/m²/saat · gerekirse furosemid</span>
+        </div>
+        <div class="dose-val" id="tls-urine">— <span style="display:block; font-size:10.5px; color:var(--text-dim);">mL/saat</span></div>
+      </div>
+
+      <div class="alert info">
+        <strong>İdrar alkalinizasyonu artık önerilmiyor</strong> (rasburicase çağında). Eskiden NaHCO3 ile pH 7-7.5 hedef vardı — Ca-fosfat çökmesi riski nedeniyle bırakıldı.
+      </div>
+
+      <div class="sub-head">Ürikolitik</div>
+      <div class="dose-row">
+        <div class="dose-name">Allopurinol
+          <span class="meta">Orta-düşük risk · 10 mg/kg/gün ÷ 3 · max 800 mg/gün · PO</span>
+        </div>
+        <div class="dose-val mute">PO profilaksi</div>
+      </div>
+      <div class="dose-row">
+        <div class="dose-name">Rasburicase
+          <span class="meta">Yüksek risk · 0.2 mg/kg/gün IV 30 dk · 1–5 gün · <strong>G6PD kontrol</strong></span>
+        </div>
+        <div class="dose-val mute">Yüksek risk</div>
+      </div>
+
+      <div class="alert crit">
+        <strong>Rasburicase + G6PD eksikliği = ağır hemoliz + methemoglobinemi.</strong> Akdeniz / Asya kökenli erkekte özellikle riskli. Aciliyet izin verirse G6PD bak; izin vermezse riski tart.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Akut TLS Yönetimi</div>
+      </div>
+      <div class="note">
+        <strong>Hiperkalemi:</strong> Ca glukonat + glukoz/insülin + salbutamol nebül · NaHCO3 (asidoz varsa, fosfat normal ise) · refrakter → diyaliz<br><br>
+        <strong>Hiperfosfatemi:</strong> hidrasyon · oral fosfat bağlayıcı (sevelamer) · diyaliz<br><br>
+        <strong>Hipokalsemi:</strong> <strong>semptomatik ise</strong> Ca glukonat IV · asemptomatik replase ETME (Ca × P çökme riski)<br><br>
+        <strong>Hiperürisemi:</strong> rasburicase (akut) · allopurinol etkisi yavaş<br><br>
+        <strong>Diyaliz endikasyonu:</strong> refrakter K, oligürik AKI, semptomatik hipokalsemi, sıvı yükü, üremik bulgular
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 3. ACİLLER ========== -->
+  <section class="panel" id="panel-acil">
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Hiperlökositoz / Lökostaz</div>
+        <span class="card-tag">WBC &gt; 100.000</span>
+      </div>
+      <div class="note">
+        <strong>Eşik:</strong> AML &gt; 100.000 (lökostaz daha sık), ALL &gt; 200.000 (lökostaz seyrek).<br>
+        <strong>Klinik:</strong> solunum sıkıntısı, mental değişiklik, görme bozukluğu, baş ağrısı, priapizm, retina kanaması, intrakraniyal kanama.
+      </div>
+      <div class="sub-head">Acil Yönetim</div>
+      <div class="note">
+        <ul>
+          <li><strong>Hidrasyon</strong> + TLS profilaksisi (paralel başlat)</li>
+          <li><strong>ES transfüzyonu ERTELE</strong> — Hb &gt; 10 g/dL viskoziteyi artırır, lökostazi kötüleştirir</li>
+          <li><strong>Lökaferez:</strong> semptomatik lökostazda (AML, infant, çok yüksek WBC)</li>
+          <li><strong>Exchange transfüzyon:</strong> küçük infant (lökaferez teknik zor)</li>
+          <li><strong>Sitoreduksiyon:</strong> hidroksiüre veya düşük doz kemo (onkoloji direktifi)</li>
+          <li>Trombosit &lt; 20-30.000 ise replase (kanama önlem)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Mediastinal Kitle / SVCS</div>
+        <span class="card-tag">T-LBL · NHL · Hodgkin</span>
+      </div>
+      <div class="note">
+        <strong>Klinik:</strong> yüz şişlik, boyun ve göğüs üst venlerinde dilatasyon, dispne, stridor, ortopne, plevral efüzyon, perikardiyal efüzyon.<br>
+        <strong>Görüntü:</strong> akciğer grafi (mediastinal genişleme), BT (trakea bası oranı, plevral/perikardiyal sıvı), EKO (tamponad?).
+      </div>
+      <div class="alert crit">
+        <strong>SEDASYON / GENEL ANESTEZİ TEHLİKELİ!</strong> Havayolu kollapsı + kardiyak output düşüşü. Biyopsi sırt üstü pozisyonda olmamalı (dik veya yan pozisyon tercih).
+      </div>
+      <div class="sub-head">Yaklaşım</div>
+      <div class="note">
+        <ul>
+          <li>Acil onkoloji + KBB + anestezi birlikte değerlendirme</li>
+          <li>En az invaziv biyopsi tercihi (lokal anestezi ile periferik LAP, plörya sıvısı sitoloji, kemik iliği)</li>
+          <li>Biyopsi mümkün değilse → <strong>ampirik steroid</strong> (deksametazon) ile başla, ama lenfoma histolojisini bozar — onkoloji ile mutlaka tartış</li>
+          <li>Diüretik (akut sıvı yükü), oksijen, baş yukarı pozisyon</li>
+          <li>Acil radyasyon (nadir)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Spinal Kord Basısı</div>
+        <span class="card-tag">Acil deksametazon</span>
+      </div>
+      <div class="note">
+        <strong>Klinik:</strong> yeni başlayan sırt ağrısı (gece + uzanırken artan, kortikosteroid yanıt veren), extremite güç kaybı, idrar/gaita inkontinans, paresteziler.<br>
+        <strong>Sık tümörler:</strong> nöroblastom, Ewing sarkomu, lenfoma, leukemia, sarkomlar.
+      </div>
+      <div class="sub-head">Acil Adımlar</div>
+      <div class="alert crit">
+        <strong>1.</strong> Deksametazon yükleme <span class="num">1–2 mg/kg IV</span> (max 100 mg) → idame <span class="num">1.5 mg/kg/gün ÷ 4 doz</span> (max 24 mg/gün)<br>
+        <strong>2.</strong> Acil <strong>MR</strong> (BT değil — yumuşak doku için yetersiz) — tüm spinal kolon<br>
+        <strong>3.</strong> Radyasyon onkolojisi + nöroşirurji acil konsültasyon<br>
+        <strong>4.</strong> Bulgu progress varsa cerrahi dekompresyon
+      </div>
+      <div class="note">
+        <strong>Zaman önemli:</strong> nörolojik defisit gelişmeden tedavi → çoğu vakada düzelir. 24–48 saat geciken paraplejide geri dönüş şansı düşer.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Tiflitis (Nötropenik Enterokolit)</div>
+      </div>
+      <div class="note">
+        <strong>Klinik:</strong> FN + sağ alt kadran ağrı + ishal (bazen hematokezi) + distansiyon. Apendisit-benzeri ama nötropenide acil cerrahi karar karmaşık.<br>
+        <strong>Görüntü:</strong> BT — çekum duvarı kalınlaşması &gt; 4 mm, pneumatosis, pericecal serbest sıvı.
+      </div>
+      <div class="sub-head">Yönetim</div>
+      <div class="note">
+        <ul>
+          <li><strong>NPO</strong>, NG dekompresyon</li>
+          <li><strong>Geniş spektrum AB</strong> + anaerob kapsama → meropenem veya pip-tazo (FN ampirik zaten yeterli olabilir)</li>
+          <li>G-CSF (varsa) → ANC çıkışı tedavi başlangıcı</li>
+          <li>TPN (uzun açlık)</li>
+          <li>Kan kültürü, gaita C. difficile toksini</li>
+          <li><strong>Cerrahi endikasyon:</strong> perforasyon, persistan kanama (transfüzyona rağmen), refrakter sepsis, abse</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Mukozit / Stomatit</div>
+      </div>
+      <div class="note">
+        <strong>WHO derecelendirme:</strong> 0 yok · 1 eritem + ağrı · 2 yara + yiyebilir · 3 sıvı diyet · 4 oral alım yok / TPN<br>
+        <strong>Beslenme:</strong> oral alım azalırsa NG sondalı beslenme · ağır mukozitte TPN<br>
+        <strong>Ağrı:</strong> lokal benzidamin gargara · sistemik analjezi (parasetamol → opioid)<br>
+        <strong>Enfeksiyon riski:</strong> kandidiyazis → flukonazol · HSV → asiklovir
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 4. TRANSFÜZYON ========== -->
+  <section class="panel" id="panel-trans">
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Eritrosit Süspansiyonu</div>
+        <span class="card-tag">10–15 mL/kg</span>
+      </div>
+
+      <div class="sub-head">Hedef Hb</div>
+      <div class="dose-row">
+        <div class="dose-name">Stabil / asemptomatik</div>
+        <div class="dose-val mute">Hb &gt; 7 g/dL</div>
+      </div>
+      <div class="dose-row">
+        <div class="dose-name">Semptomatik / kardiyak hastalık</div>
+        <div class="dose-val mute">Hb &gt; 8–9 g/dL</div>
+      </div>
+      <div class="dose-row">
+        <div class="dose-name">Talasemi (kronik transfüzyon)</div>
+        <div class="dose-val mute">Trough Hb &gt; 9–10</div>
+      </div>
+      <div class="dose-row">
+        <div class="dose-name">Hiperlökositoz</div>
+        <div class="dose-val mute" style="color: var(--crit);">ERTELE — viskozite</div>
+      </div>
+
+      <div class="sub-head">Doz</div>
+      <div class="dose-row">
+        <div class="dose-name">10 mL/kg
+          <span class="meta">Hb ~2 g/dL artırır</span>
+        </div>
+        <div class="dose-val" id="es-10">— <span style="display:block; font-size:10.5px; color:var(--text-dim);">mL</span></div>
+      </div>
+      <div class="dose-row">
+        <div class="dose-name">15 mL/kg
+          <span class="meta">Hb ~3 g/dL artırır</span>
+        </div>
+        <div class="dose-val" id="es-15">— <span style="display:block; font-size:10.5px; color:var(--text-dim);">mL</span></div>
+      </div>
+
+      <div class="sub-head">Hız</div>
+      <div class="note">
+        Stabil: 5 mL/kg/saat (max 4 saat içinde tamamlanmalı, kontaminasyon riski).<br>
+        Kardiyak / sıvı yükü: 2–3 mL/kg/saat, diüretik düşün.<br>
+        Acil hipovolemi: hızlı (kanama varsa basınç altında).
+      </div>
+
+      <div class="sub-head">Ürün Özelliği</div>
+      <div class="note">
+        <strong>Lökositi azaltılmış</strong> (filtre): rutin standart<br>
+        <strong>Işınlanmış</strong> (TA-GVHD önlem): KİT alıcı / verici, intrauterin, ağır immün baskı, akrabadan transfüzyon<br>
+        <strong>CMV-seronegatif:</strong> CMV-negatif alıcı (fetus, KİT alıcı seronegatif, premature)<br>
+        <strong>Yıkanmış</strong>: ağır plazma allerjisi
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Trombosit</div>
+        <span class="card-tag">Profilaktik eşikleri</span>
+      </div>
+
+      <div class="sub-head">Eşikler</div>
+      <table class="ref-table" style="margin-bottom:12px;">
+        <tr><td>Stabil hasta (ateş yok, kanama yok)</td><td>&lt; 10.000</td></tr>
+        <tr><td>Ateş / sepsis / koagülopati</td><td>&lt; 20.000</td></tr>
+        <tr><td>Aktif kanama / invaziv işlem / LP</td><td>&lt; 50.000</td></tr>
+        <tr><td>Nöroşirurjik işlem / SSS kanama</td><td>&lt; 100.000</td></tr>
+      </table>
+
+      <div class="sub-head">Doz</div>
+      <div class="dose-row">
+        <div class="dose-name">10 mL/kg
+          <span class="meta">Random donor · Plt ~30-50.000/μL artış beklenir</span>
+        </div>
+        <div class="dose-val" id="plt-10">— <span style="display:block; font-size:10.5px; color:var(--text-dim);">mL</span></div>
+      </div>
+      <div class="dose-row">
+        <div class="dose-name">Aferez (1 ünite)
+          <span class="meta">Büyük çocuk · ~3 × 10¹¹ trombosit</span>
+        </div>
+        <div class="dose-val mute">1 ü (≥ 20 kg)</div>
+      </div>
+
+      <div class="alert warn">
+        <strong>Refrakter trombositopeni</strong>: HLA antikoru, splenomegali, ateş/sepsis, ilaç (amfoterisin B, vankomisin), DIC. HLA-uyumlu aferez denenebilir.
+      </div>
+      <div class="small-note">
+        Beklenen artış &lt; 30 dakikada bak (1 saat sonra immün clearance başlar).
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">TDP (Taze Donmuş Plazma)</div>
+      </div>
+      <div class="sub-head">Endikasyon</div>
+      <div class="note">
+        <ul>
+          <li>DIC + aktif kanama</li>
+          <li>KC yetmezliği + kanama / invaziv işlem</li>
+          <li>Masif transfüzyon (1:1:1 protokol)</li>
+          <li>K vitamini eksikliği + acil cerrahi (yeterli zaman yok)</li>
+          <li>TTP (plazma değişimi)</li>
+        </ul>
+        <strong>Rutin profilaktik kullanım önerilmez</strong> (INR düzelmeyi garanti etmez, hacim yükü, TRALI riski).
+      </div>
+      <div class="dose-row">
+        <div class="dose-name">10–15 mL/kg
+          <span class="meta">Faktör %20-30 artış · INR hedef &lt; 1.5</span>
+        </div>
+        <div class="dose-val" id="tdp-10">— <span style="display:block; font-size:10.5px; color:var(--text-dim);">mL</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Kriyopresipitat</div>
+      </div>
+      <div class="note">
+        <strong>Endikasyon:</strong> fibrinojen &lt; 100–150 mg/dL + kanama, DIC, hipofibrinojenemi (KC yetmezliği, dilüsyon).<br>
+        <strong>İçerik:</strong> faktör 8, von Willebrand, fibrinojen, faktör 13.
+      </div>
+      <div class="dose-row">
+        <div class="dose-name">1 ünite / 5–10 kg
+          <span class="meta">Fibrinojen ~50-100 mg/dL artış</span>
+        </div>
+        <div class="dose-val" id="kryo-10">— <span style="display:block; font-size:10.5px; color:var(--text-dim);">ünite (1/10 kg)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 5. DESTEK ========== -->
+  <section class="panel" id="panel-destek">
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">G-CSF (Filgrastim)</div>
+      </div>
+      <div class="sub-head">Endikasyon</div>
+      <div class="note">
+        <strong>Primer profilaksi:</strong> beklenen FN riski &gt; 20% (yüksek doz kemo, ağır rejimler, KİT)<br>
+        <strong>Sekonder profilaksi:</strong> önceki siklusta FN olmuş, kemo dozunu koruma<br>
+        <strong>Tedavi (FN + nötropeni):</strong> yüksek risk + uzun nötropeni beklentisi, ağır sepsis, mantar enfeksiyonu
+      </div>
+      <div class="sub-head">Doz</div>
+      <div class="dose-row">
+        <div class="dose-name">Filgrastim
+          <span class="meta">5 mcg/kg/gün SC veya IV · ANC &gt; 1000 olana kadar</span>
+        </div>
+        <div class="dose-val" id="gcsf-dose">— <span style="display:block; font-size:10.5px; color:var(--text-dim);">mcg/gün</span></div>
+      </div>
+      <div class="dose-row">
+        <div class="dose-name">Pegfilgrastim
+          <span class="meta">≥ 45 kg → 6 mg tek doz SC · &lt; 45 kg → 100 mcg/kg tek doz</span>
+        </div>
+        <div class="dose-val" id="pegfil-dose">—</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Antiemetik (Kemo-İlişkili)</div>
+      </div>
+      <div class="note">Kombinasyon kemo emetojenik düzeyine göre seçilir.</div>
+
+      <div class="sub-head">Yüksek Emetojenik</div>
+      <div class="note">
+        Sisplatin, siklofosfamid (yüksek doz), karboplatin AUC &gt; 4, daunorubisin, sitarabin yüksek doz.<br>
+        <strong>5-HT3 antagonisti</strong> (ondansetron, palonosetron) + <strong>deksametazon</strong> + <strong>aprepitant</strong> (NK1)
+      </div>
+
+      <div class="sub-head">Orta Emetojenik</div>
+      <div class="note">
+        Antrasiklinler, ifosfamid, irinotekan, metotreksat yüksek doz.<br>
+        <strong>5-HT3 + deksametazon</strong>
+      </div>
+
+      <div class="sub-head">Düşük Emetojenik</div>
+      <div class="note">
+        Etoposid, gemsitabin, metotreksat düşük doz, taksanlar.<br>
+        <strong>5-HT3 tek başına</strong> veya deksametazon
+      </div>
+
+      <div class="sub-head">Dozlar</div>
+      <div class="dose-row">
+        <div class="dose-name">Ondansetron
+          <span class="meta">0.15 mg/kg q8h IV/PO · max 8 mg/doz · QT izle</span>
+        </div>
+        <div class="dose-val mute">Standart</div>
+      </div>
+      <div class="dose-row">
+        <div class="dose-name">Deksametazon
+          <span class="meta">0.25 mg/kg q12h IV · max 8 mg/doz</span>
+        </div>
+        <div class="dose-val mute">Antiemetik dozu</div>
+      </div>
+      <div class="dose-row">
+        <div class="dose-name">Aprepitant
+          <span class="meta">≥ 6 ay · 1. gün 3 mg/kg (max 125 mg) → 2-3. gün 2 mg/kg (max 80 mg) PO</span>
+        </div>
+        <div class="dose-val mute">NK1</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">PCP Profilaksisi</div>
+      </div>
+      <div class="note">
+        <strong>Endikasyon:</strong> ALL/AML kemo süresince · lenfoma · uzun süreli steroid (≥ 4 hafta prednizon &gt; 20 mg) · KİT (en az 6 ay) · immün yetmezlik
+      </div>
+      <div class="dose-row">
+        <div class="dose-name">TMP-SMX
+          <span class="meta">5 mg/kg/gün (TMP) PO · haftada 3 gün ardışık (Pzt-Sal-Çar) veya bölünmüş 2 doz</span>
+        </div>
+        <div class="dose-val mute">Birinci tercih</div>
+      </div>
+      <div class="dose-row">
+        <div class="dose-name">Atovakuon
+          <span class="meta">30 mg/kg/gün PO (max 1500 mg) · TMP-SMX intoleransta</span>
+        </div>
+        <div class="dose-val mute">Alternatif</div>
+      </div>
+      <div class="dose-row">
+        <div class="dose-name">Dapson
+          <span class="meta">2 mg/kg/gün PO (max 100 mg) · <strong>G6PD kontrol</strong></span>
+        </div>
+        <div class="dose-val mute">Alternatif</div>
+      </div>
+      <div class="dose-row">
+        <div class="dose-name">Pentamidin inhalasyon
+          <span class="meta">≥ 5 yaş · 300 mg ayda 1 · TMP-SMX kullanılamıyorsa</span>
+        </div>
+        <div class="dose-val mute">Son seçenek</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Antifungal Profilaksi</div>
+      </div>
+      <div class="note">
+        <strong>Endikasyon:</strong> AML (indüksiyon), relaps lösemi, KİT, beklenen uzun nötropeni (&gt; 7 gün), önceki invaziv mantar öyküsü.<br>
+        <strong>Flukonazol:</strong> kandida kapsamı (küfler kapalı) · ALL indüksiyon, hafif riskli<br>
+        <strong>Posakonazol / vorikonazol:</strong> küf (Aspergillus) kapsamı dahil · AML, KİT, yüksek risk
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Hat / Port Enfeksiyonu</div>
+      </div>
+      <div class="note">
+        <strong>Kan kültürü:</strong> hem hattan hem periferik damardan eş zamanlı al (DTP — differential time to positivity).<br>
+        Hat kültürü &gt; 2 saat önce pozitifleşmiş → hattan kaynaklı kuvvetli şüphe.
+      </div>
+      <div class="sub-head">Hat Çekme Kararı</div>
+      <div class="note">
+        <ul>
+          <li><strong>Çek:</strong> Staphylococcus aureus, Pseudomonas, gram negatif çubuk persiste, Candida, Bacillus, mikobakteri</li>
+          <li><strong>Çek:</strong> tünel enfeksiyonu, port abse, septik tromboflebit, hemodinamik instabilite, persisten bakteremi 72 saat sonrası</li>
+          <li><strong>Kurtarma denenir:</strong> koagülaz negatif staf · antibiyotik kilit + sistemik tedavi</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 6. TANISAL ========== -->
+  <section class="panel" id="panel-tani">
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Anemi — MCV Bazlı Yaklaşım</div>
+      </div>
+
+      <div class="input-row" style="max-width:200px; margin-bottom:12px;">
+        <label>MCV (fL) <span style="color:var(--text-dim);">· yaş üst barda</span></label>
+        <input type="number" id="mcv" step="any" inputmode="decimal" placeholder="örn. 75">
+      </div>
+
+      <div class="alert" id="mcv-cat" style="display:none;"></div>
+
+      <div class="alert info" style="margin-top:10px;">
+        <strong>Pediatride MCV alt sınırı yaşa göre değişir:</strong> kabaca <span class="num">70 + yaş (yıl)</span> formülü. 13 yaştan sonra erişkin değerine (80) sabitlenir. Yenidoğanlarda doğumda MCV yüksek (95-115), 6 aya kadar düşer.
+      </div>
+
+      <div class="sub-head">Mikrositer (MCV < yaşa göre alt sınır)</div>
+      <div class="note">
+        <ul>
+          <li><strong>Demir eksikliği</strong> (en sık) — ferritin, transferrin satürasyonu, RDW yüksek</li>
+          <li><strong>Talasemi taşıyıcısı</strong> — RDW normal, RBC sayısı yüksek (Mentzer indeksi MCV/RBC &lt; 13), Hb elektroforezi</li>
+          <li><strong>Kronik hastalık anemisi</strong> (geç dönem) — ferritin normal/yüksek, transferrin satürasyonu düşük</li>
+          <li><strong>Kurşun zehirlenmesi</strong> — bazofilik stipling, kurşun düzeyi</li>
+          <li><strong>Sideroblastik anemi</strong> — kemik iliği halka sideroblastı</li>
+        </ul>
+      </div>
+
+      <div class="sub-head">Normositer (yaşa göre normal aralık)</div>
+      <div class="note">
+        <ul>
+          <li><strong>Akut kan kaybı</strong></li>
+          <li><strong>Hemoliz</strong> — retikülosit yüksek, LDH yüksek, indirek bilirubin yüksek, haptoglobin düşük (alt sınıflama aşağıda)</li>
+          <li><strong>Kronik hastalık</strong> (erken dönem)</li>
+          <li><strong>Aplastik anemi</strong> — pansitopeni, kemik iliği selülarite düşük</li>
+          <li><strong>Kemik iliği infiltrasyonu</strong> — lösemi, lenfoma, neuroblastom, taşlaşma</li>
+          <li><strong>KC / böbrek hastalığı</strong> — eritropoietin düşük</li>
+          <li><strong>Endokrin</strong> — hipotiroidi, hipopituitarizm</li>
+        </ul>
+      </div>
+
+      <div class="sub-head">Makrositer (MCV &gt; yaşa göre üst sınır)</div>
+      <div class="note">
+        <ul>
+          <li><strong>B12 eksikliği</strong> — homosistein, MMA yüksek · nörolojik bulgu</li>
+          <li><strong>Folat eksikliği</strong> — folat düşük · nörolojik bulgu yok</li>
+          <li><strong>MDS</strong> — kemik iliği biyopsisi</li>
+          <li><strong>KC hastalığı</strong></li>
+          <li><strong>Hipotiroidi</strong></li>
+          <li><strong>İlaç</strong> — metotreksat, hidroksiüre, antikonvülsan, AZT</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Hemoliz Alt Sınıflama</div>
+      </div>
+      <div class="note">
+        Retikülosit yüksek + LDH yüksek + indirek bilirubin yüksek + haptoglobin düşük → hemoliz şüphesi.
+      </div>
+      <div class="sub-head">DAT (Coombs) Pozitif → İmmün</div>
+      <div class="note">
+        Otoimmün hemolitik anemi · ilaç ilişkili · transfüzyon reaksiyonu · Evan sendromu (AIHA + ITP)
+      </div>
+      <div class="sub-head">DAT Negatif → Non-İmmün</div>
+      <div class="note">
+        <ul>
+          <li><strong>Hemoglobinopati:</strong> orak hücre, talasemi major</li>
+          <li><strong>Enzim eksikliği:</strong> G6PD, pirüvat kinaz</li>
+          <li><strong>Membran defekti:</strong> herediter sferositoz, eliptositoz</li>
+          <li><strong>Mekanik / mikroanjiyopatik:</strong> TTP, HUS, DIC, prostetik valv</li>
+          <li><strong>Enfeksiyon:</strong> sıtma, babesia, sepsis</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Trombositopeni Yaklaşımı</div>
+      </div>
+      <div class="sub-head">Yalancı Trombositopeni Ekarte</div>
+      <div class="note">
+        EDTA-bağlı kümeleşme — periferik yaymada trombosit kümeleri. Sitratlı tüpe al, tekrar bak.
+      </div>
+
+      <div class="sub-head">Üretim Azlığı</div>
+      <div class="note">
+        Kemik iliği baskısı (lösemi, lenfoma, aplastik anemi, neuroblastom infiltrasyon) · kemoterapi/radyoterapi · viral baskı (parvovirüs, EBV) · B12/folat eksikliği · MDS
+      </div>
+
+      <div class="sub-head">Yıkım / Tüketim</div>
+      <div class="note">
+        <ul>
+          <li><strong>İmmün:</strong> ITP, ilaç-ilişkili (heparin = HIT), evren sendromu, post-transfüzyon</li>
+          <li><strong>Trombotik mikroanjiyopati:</strong> TTP, HUS, DIC, HELLP, kanser-ilişkili</li>
+          <li><strong>Mekanik:</strong> prostetik valv, ECMO</li>
+          <li><strong>Enfeksiyon-ilişkili:</strong> sepsis, viral, parazit</li>
+        </ul>
+      </div>
+
+      <div class="sub-head">Sequestrasyon</div>
+      <div class="note">
+        Hipersplenizm (portal HT, depo hastalıkları, hematolojik hastalık)
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">ITP (İmmün Trombositopeni)</div>
+      </div>
+      <div class="note">
+        <strong>Klasik:</strong> sağlıklı çocuk, 1–3 hafta önce viral enfeksiyon, ani peteşi/purpura, izole trombositopeni, fizik muayene normal (organomegali yok).<br>
+        <strong>Lab:</strong> izole trombositopeni, periferik yaymada büyük trombositler, diğer satırlar normal. Kemik iliği rutin gerekmez (atipik bulgu varsa düşün).
+      </div>
+      <div class="sub-head">Tedavi Kararı</div>
+      <div class="note">
+        <ul>
+          <li><strong>Plt &gt; 30.000 + kanama yok:</strong> gözlem, aktivite kısıt, NSAID kaçın</li>
+          <li><strong>Plt &lt; 30.000 veya hafif kanama:</strong> IVIG 0.8–1 g/kg tek doz, veya prednizolon 4 mg/kg/gün × 4 gün, veya anti-D (Rh+ alıcı)</li>
+          <li><strong>Hayati tehdit kanama (intrakraniyal, GİS ciddi):</strong> IVIG + IV steroid (metilprednizolon 30 mg/kg/gün) + trombosit transfüzyonu (kanama durduğu için kullanılır, ITP'de yıkım hızlı ama acil durumda verilir)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">HUS / TTP Ayırıcısı</div>
+      </div>
+      <table class="ref-table">
+        <thead>
+          <tr><th></th><th>STEC-HUS (tipik)</th><th>aHUS</th><th>TTP</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Yaş</td><td>Çocuk (özellikle &lt; 5)</td><td>Her yaş</td><td>Çoğu adölesan/yetişkin</td></tr>
+          <tr><td>Prodrom</td><td>Kanlı ishal (E. coli O157)</td><td>Yok</td><td>Yok</td></tr>
+          <tr><td>ADAMTS13</td><td>Normal</td><td>Normal</td><td>&lt; %10</td></tr>
+          <tr><td>Kompleman</td><td>Normal</td><td>Düşük C3/CFH</td><td>Normal</td></tr>
+          <tr><td>Tedavi</td><td>Destek · plazmaferez tartışmalı</td><td>Eculizumab</td><td>Plazmaferez acil</td></tr>
+        </tbody>
+      </table>
+      <div class="small-note">
+        Ortak triad: mikroanjiyopatik hemolitik anemi (şistositler!) + trombositopeni + AKI. SSS bulgusu TTP'de daha sık.
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 7. REFERANS ========== -->
+  <section class="panel" id="panel-ref">
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Yaşa Göre Normal Değerler</div>
+      </div>
+      <table class="ref-table">
+        <thead>
+          <tr><th>Yaş</th><th>Hb (g/dL)</th><th>WBC (×10³)</th><th>ANC (×10³)</th><th>Plt (×10³)</th><th>MCV (fL)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0–2 hafta</td><td>14–22</td><td>9–30</td><td>5–20</td><td>150–450</td><td>95–115</td></tr>
+          <tr><td>2 hf – 1 ay</td><td>11–18</td><td>5–20</td><td>1.5–10</td><td>150–450</td><td>85–105</td></tr>
+          <tr><td>1–6 ay</td><td>10–13</td><td>6–18</td><td>1.5–8.5</td><td>200–500</td><td>74–95</td></tr>
+          <tr><td>6 ay – 2 yaş</td><td>10.5–13</td><td>6–17</td><td>1.5–8.5</td><td>200–490</td><td>70–86</td></tr>
+          <tr><td>2–6 yaş</td><td>11.5–13.5</td><td>5–15</td><td>1.5–8.5</td><td>150–400</td><td>75–87</td></tr>
+          <tr><td>6–12 yaş</td><td>11.5–14.5</td><td>4.5–13.5</td><td>1.8–8</td><td>150–400</td><td>77–95</td></tr>
+          <tr><td>12+ E</td><td>13–16</td><td>4.5–13</td><td>1.8–8</td><td>150–400</td><td>78–98</td></tr>
+          <tr><td>12+ K</td><td>12–15</td><td>4.5–13</td><td>1.8–8</td><td>150–400</td><td>78–98</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Nötropeni Sınıflama</div>
+      </div>
+      <table class="ref-table">
+        <tr><td>Hafif</td><td>ANC 1000–1500</td><td><span class="badge ok">Düşük risk</span></td></tr>
+        <tr><td>Orta</td><td>ANC 500–1000</td><td><span class="badge warn">Orta risk</span></td></tr>
+        <tr><td>Ağır</td><td>ANC 200–500</td><td><span class="badge crit">Yüksek risk</span></td></tr>
+        <tr><td>Derin</td><td>ANC &lt; 200</td><td><span class="badge crit">Çok yüksek risk</span></td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Trombositopeni Sınıflama</div>
+      </div>
+      <table class="ref-table">
+        <tr><td>Hafif</td><td>50.000–100.000</td><td><span class="badge ok">Genelde asemptomatik</span></td></tr>
+        <tr><td>Orta</td><td>20.000–50.000</td><td><span class="badge warn">Travma sonrası kanama</span></td></tr>
+        <tr><td>Ağır</td><td>10.000–20.000</td><td><span class="badge crit">Spontan kanama riski</span></td></tr>
+        <tr><td>Çok ağır</td><td>&lt; 10.000</td><td><span class="badge crit">Yüksek SSS kanama</span></td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Hiperlökositoz Eşikleri</div>
+      </div>
+      <table class="ref-table">
+        <tr><td>ALL (lenfoblastik)</td><td>WBC &gt; 100.000 — TLS yüksek riski · lökostaz seyrek</td></tr>
+        <tr><td>AML</td><td>WBC &gt; 100.000 — lökostaz sık · TLS riski</td></tr>
+        <tr><td>KML blast krizi</td><td>Değişken</td></tr>
+        <tr><td>Lökostaz acil eşik</td><td>WBC &gt; 100.000 + semptom</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">BSA Hesabı — Costeff</div>
+      </div>
+      <div class="note">
+        <strong>Formül:</strong> BSA (m²) = (4 × kg + 7) / (90 + kg)<br><br>
+        Pediatride pratik, boy ölçümü gerekmez. Mosteller (√[h×w/3600]) ile uyumlu, kabaca aynı sonuç verir.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Ateş Tanımı (FN)</div>
+      </div>
+      <div class="note">
+        <strong>Tek ölçüm</strong> oral/aksiller ≥ 38.3°C (101°F)<br>
+        <strong>veya</strong> ≥ 38.0°C (100.4°F) 1 saatten uzun süren / 1 saat içinde 2 kez<br>
+        <strong>Aksiller +0.5°C düzeltme</strong> oral'a çevirmek için<br>
+        <strong>Rektal ölçüm</strong> nötropenik hastada KONTRENDİKE (mukoza travması + bakteremi riski)
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">onko · cep · v0.1 · pediatri hemato-onko</div>
+
+</main>
+
+<script>
+/* ============================================================
+   ONKO · CEP
+   ============================================================ */
+
+const $ = id => document.getElementById(id);
+
+const tabs = document.querySelectorAll('.tab');
+const panels = document.querySelectorAll('.panel');
+tabs.forEach(t => {
+  t.addEventListener('click', () => {
+    tabs.forEach(x => x.classList.remove('active'));
+    panels.forEach(p => p.classList.remove('active'));
+    t.classList.add('active');
+    $('panel-' + t.dataset.tab).classList.add('active');
+  });
+});
+
+function fmt(n, d) {
+  if (!isFinite(n) || n === null) return '—';
+  if (d !== undefined) return n.toFixed(d);
+  if (Math.abs(n) >= 100) return n.toFixed(0);
+  if (Math.abs(n) >= 10) return n.toFixed(1);
+  return n.toFixed(2);
+}
+
+function cap(val, max) { return Math.min(val, max); }
+
+/* ============================================================
+   ÜST BAR — Kilo, BSA (Costeff), Yaş
+   ============================================================ */
+
+function computeBSA() {
+  const kg = parseFloat($('kg').value);
+  if (!isFinite(kg) || kg <= 0) {
+    $('bsa-val').textContent = '—';
+    return null;
+  }
+  // Costeff: BSA = (4*kg + 7) / (90 + kg)
+  const bsa = (4 * kg + 7) / (90 + kg);
+  $('bsa-val').textContent = fmt(bsa, 2);
+  return bsa;
+}
+
+/* ============================================================
+   1. FN — ANC, ateş süresi, risk değerlendirme
+   ============================================================ */
+
+function computeANC() {
+  let anc = parseFloat($('anc').value);
+  if (!isFinite(anc) || anc <= 0) {
+    $('anc-val').textContent = '—';
+    $('anc-cat').textContent = '—';
+    $('anc-cat').className = 'badge mute';
+    return null;
+  }
+  // Otomatik birim algılama: > 100 ise /μL kabul, < 100 ise ×10³/μL kabul
+  let displayValue, ancAbs;
+  if (anc < 100) {
+    // ×10³/μL formatı (örn 2.4)
+    ancAbs = anc * 1000;
+    displayValue = `${fmt(anc, 2)} × 10³/μL (${fmt(ancAbs, 0)}/μL)`;
+  } else {
+    // /μL formatı (örn 2400)
+    ancAbs = anc;
+    displayValue = `${fmt(anc, 0)}/μL (${fmt(anc/1000, 2)} × 10³/μL)`;
+  }
+  $('anc-val').textContent = displayValue;
+
+  // Sınıflama
+  let cat, cls;
+  if (ancAbs >= 1500) { cat = 'Normal'; cls = 'ok'; }
+  else if (ancAbs >= 1000) { cat = 'Hafif nötropeni'; cls = 'ok'; }
+  else if (ancAbs >= 500) { cat = 'Orta nötropeni'; cls = 'warn'; }
+  else if (ancAbs >= 200) { cat = 'Ağır nötropeni'; cls = 'crit'; }
+  else { cat = 'Derin nötropeni'; cls = 'crit'; }
+
+  $('anc-cat').textContent = cat;
+  $('anc-cat').className = 'badge ' + cls;
+  return ancAbs;
+}
+
+function computeFeverDuration() {
+  const start = $('fever-start').value;
+  if (!start) {
+    $('fever-elapsed').textContent = '—';
+    $('dur-cat').textContent = '—';
+    $('dur-cat').className = 'badge mute';
+    return null;
+  }
+  const startDate = new Date(start);
+  const now = new Date();
+  const diffMs = now - startDate;
+  if (diffMs < 0) {
+    $('fever-elapsed').textContent = 'Gelecek tarih';
+    return null;
+  }
+  const minutes = Math.floor(diffMs / 60000);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  let display;
+  if (hours < 1) display = `${minutes} dk`;
+  else if (hours < 24) display = `${hours} sa ${minutes % 60} dk`;
+  else if (days < 7) display = `${days} gün ${hours % 24} sa`;
+  else display = `${days} gün`;
+  $('fever-elapsed').textContent = display;
+
+  // Kategori
+  let cat, cls;
+  if (hours < 24) { cat = 'Erken (< 24 sa)'; cls = 'ok'; }
+  else if (hours < 72) { cat = '24–72 sa'; cls = 'warn'; }
+  else if (days < 7) { cat = '3–7 gün'; cls = 'warn'; }
+  else { cat = '> 7 gün'; cls = 'crit'; }
+  $('dur-cat').textContent = cat;
+  $('dur-cat').className = 'badge ' + cls;
+
+  return hours;
+}
+
+function computeFNAlert() {
+  const ancAbs = computeANC();
+  const hours = computeFeverDuration();
+  const el = $('fn-alert');
+
+  if (ancAbs === null && hours === null) {
+    el.style.display = 'none';
+    return;
+  }
+  let msgs = [];
+  if (ancAbs !== null && ancAbs < 500) {
+    msgs.push('<strong>Ağır/derin nötropeni → yüksek risk.</strong> Ampirik antibiyotik ≤ 1 saat, kan kültürü (periferik + hat), idrar + AC grafi, vital monitör.');
+  } else if (ancAbs !== null && ancAbs < 1000) {
+    msgs.push('<strong>Orta nötropeni.</strong> Yine de ampirik ≤ 1 saat. Yüksek risk göstergeleri checklist üzerinden değerlendir.');
+  }
+  if (hours !== null && hours >= 72 && hours < 96) {
+    msgs.push('<strong>48–72 saat ateş devam ediyor.</strong> Reevaluasyon — yeni odak arama, kan kültürü tekrar, AC BT, ampirik genişletme veya vankomisin ekleme.');
+  } else if (hours !== null && hours >= 96 && hours < 168) {
+    msgs.push('<strong>4–7 gün ateş devam ediyor — ampirik antifungal başla.</strong> Lipozomal amfoterisin B veya kaspofungin. AC + sinüs BT, galaktomannan, β-D-glukan.');
+  } else if (hours !== null && hours >= 168) {
+    msgs.push('<strong>&gt; 7 gün ateş + uzun nötropeni.</strong> Bütün tedavinin yeniden değerlendirilmesi. Atipik patojenler (mantar, viral reaktivasyon, granulomatöz, ilaç ateşi), KİT konsültasyonu.');
+  }
+
+  if (msgs.length === 0) {
+    el.style.display = 'none';
+    return;
+  }
+  el.className = 'alert ' + (ancAbs !== null && ancAbs < 500 ? 'crit' : 'warn');
+  el.style.display = 'block';
+  el.innerHTML = msgs.join('<br><br>');
+}
+
+function computeRiskAlert() {
+  const checked = document.querySelectorAll('#panel-fn .pick input:checked').length;
+  const el = $('r-alert');
+  if (checked === 0) {
+    el.style.display = 'none';
+    return;
+  }
+  let msgs = [];
+  if ($('r-deep').checked || $('r-aml').checked) {
+    msgs.push('<strong>Karbapenem (meropenem) düşün.</strong> Derin nötropeni veya yüksek-risk altta yatan hastalık → standart pip-tazo yerine ilk basamak meropenem (özellikle son 90 günde geniş spektrum kullanımı varsa).');
+  }
+  if ($('r-htn').checked) {
+    msgs.push('<strong>Septik şok eşiği.</strong> Acil-Cep · sıvı bolus + inotrop hazırlığı. Antibiyotik aynı zamanda — geciktirme.');
+  }
+  if ($('r-mrsa').checked || $('r-hat').checked || $('r-muk').checked) {
+    msgs.push('<strong>Vankomisin ekle.</strong> Cilt-yumuşak doku / hat / ağır mukozit (viridans strep) → gram pozitif kapsama gerekir. 48-72 sa kültür negatif + klinik düzeldiyse kes.');
+  }
+  if ($('r-gis').checked) {
+    msgs.push('<strong>Tiflitis şüphesi.</strong> NPO, NG, geniş spektrum + anaerob (mero veya pip-tazo zaten yeterli), abdominal BT, cerrahi konsültasyon hazırla.');
+  }
+  if ($('r-sol').checked) {
+    msgs.push('<strong>Solunum bulgusu varsa</strong> akciğer BT (atipik pnömoni, fungal, PCP riski).');
+  }
+
+  el.className = 'alert warn';
+  el.style.display = 'block';
+  el.innerHTML = msgs.join('<br><br>');
+}
+
+document.querySelectorAll('#panel-fn .pick input').forEach(cb => {
+  cb.addEventListener('change', computeRiskAlert);
+});
+
+$('anc').addEventListener('input', computeFNAlert);
+$('fever-start').addEventListener('change', computeFNAlert);
+$('fever-start').addEventListener('input', computeFNAlert);
+
+// Ateş süresi her dakika güncelle
+setInterval(() => {
+  if ($('fever-start').value) computeFeverDuration();
+}, 60000);
+
+/* ============================================================
+   2. TLS
+   ============================================================ */
+
+$('tls-dx').addEventListener('change', e => {
+  const v = e.target.value;
+  const el = $('tls-risk-alert');
+  if (!v) { el.style.display = 'none'; return; }
+  let cls, txt;
+  if (v === 'high') {
+    cls = 'crit';
+    txt = '<strong>Yüksek risk.</strong> Rasburicase + agresif hidrasyon · IV erişim hazır · lab monitör q6h ilk 48 saat · diyaliz ekibi haberdar.';
+  } else if (v === 'mid') {
+    cls = 'warn';
+    txt = '<strong>Orta risk.</strong> Allopurinol + hidrasyon · lab monitör q12h · ürik asit yüksek başlangıçtaysa rasburicase düşün.';
+  } else {
+    cls = 'ok';
+    txt = '<strong>Düşük risk.</strong> Allopurinol + standart hidrasyon · lab günlük takip yeterli.';
+  }
+  el.className = 'alert ' + cls;
+  el.style.display = 'block';
+  el.innerHTML = txt;
+});
+
+function computeCBLab() {
+  const count = document.querySelectorAll('.cb-lab:checked').length;
+  const klinik = document.querySelectorAll('.cb-klinik:checked').length;
+  const el = $('cb-result');
+  if (count === 0 && klinik === 0) { el.style.display = 'none'; return; }
+  let txt = '', cls;
+  if (count >= 2 && klinik > 0) {
+    cls = 'crit';
+    txt = `<strong>Klinik TLS</strong> — Lab TLS (${count} kriter) + klinik bulgu var. Acil yönetim: hemodinami stabil tut, hiperkalemi/hiperfosfatemi yönet, rasburicase başla (verilmediyse), diyaliz endikasyonu gözden geçir.`;
+  } else if (count >= 2) {
+    cls = 'warn';
+    txt = `<strong>Lab TLS</strong> (${count} kriter, ≥ 2). Hidrasyon yoğun, rasburicase başla, lab q6h. Klinik bulgu çıkarsa klinik TLS sınıfına geçer.`;
+  } else if (count === 1) {
+    cls = 'info';
+    txt = '<strong>Tek kriter</strong> — TLS tanısı için 2 kriter gerekli. Eğilim varsa profilaksi yoğunlaştır, lab takip sıklaştır.';
+  } else if (klinik > 0) {
+    cls = 'warn';
+    txt = 'Klinik bulgu var ama lab TLS yok. Tekrar lab kontrolü, başka neden ekarte.';
+  }
+  el.className = 'alert ' + cls;
+  el.style.display = 'block';
+  el.innerHTML = txt;
+}
+document.querySelectorAll('.cb-lab, .cb-klinik').forEach(cb => {
+  cb.addEventListener('change', computeCBLab);
+});
+
+function computeTLSFluid() {
+  const bsa = computeBSA();
+  if (bsa === null) {
+    $('tls-fluid').innerHTML = '— <span style="display:block; font-size:10.5px; color:var(--text-dim);">mL/gün</span>';
+    $('tls-urine').innerHTML = '— <span style="display:block; font-size:10.5px; color:var(--text-dim);">mL/saat</span>';
+    return;
+  }
+  const fluidPerDay = 3000 * bsa;
+  const urinePerHour = 100 * bsa;
+  $('tls-fluid').innerHTML = `${fmt(fluidPerDay, 0)} <span style="display:block; font-size:10.5px; color:var(--text-dim);">mL/gün (≈ ${fmt(fluidPerDay/24, 0)} mL/sa)</span>`;
+  $('tls-urine').innerHTML = `${fmt(urinePerHour, 0)} <span style="display:block; font-size:10.5px; color:var(--text-dim);">mL/saat (≥ hedef)</span>`;
+}
+
+/* ============================================================
+   4. TRANSFÜZYON dozları
+   ============================================================ */
+
+function computeTransfusion() {
+  const kg = parseFloat($('kg').value);
+  if (!isFinite(kg) || kg <= 0) {
+    ['es-10', 'es-15', 'plt-10', 'tdp-10', 'kryo-10'].forEach(id => {
+      $(id).innerHTML = '— <span style="display:block; font-size:10.5px; color:var(--text-dim);">—</span>';
+    });
+    return;
+  }
+  $('es-10').innerHTML = `${fmt(kg * 10, 0)} <span style="display:block; font-size:10.5px; color:var(--text-dim);">mL</span>`;
+  $('es-15').innerHTML = `${fmt(kg * 15, 0)} <span style="display:block; font-size:10.5px; color:var(--text-dim);">mL</span>`;
+  $('plt-10').innerHTML = `${fmt(kg * 10, 0)} <span style="display:block; font-size:10.5px; color:var(--text-dim);">mL</span>`;
+  $('tdp-10').innerHTML = `${fmt(kg * 10, 0)}–${fmt(kg * 15, 0)} <span style="display:block; font-size:10.5px; color:var(--text-dim);">mL</span>`;
+  $('kryo-10').innerHTML = `${fmt(Math.ceil(kg / 10), 0)} <span style="display:block; font-size:10.5px; color:var(--text-dim);">ünite</span>`;
+}
+
+/* ============================================================
+   5. DESTEK dozları
+   ============================================================ */
+
+function computeDestek() {
+  const kg = parseFloat($('kg').value);
+  if (!isFinite(kg) || kg <= 0) {
+    $('gcsf-dose').innerHTML = '— <span style="display:block; font-size:10.5px; color:var(--text-dim);">mcg/gün</span>';
+    $('pegfil-dose').innerHTML = '—';
+    return;
+  }
+  $('gcsf-dose').innerHTML = `${fmt(kg * 5, 0)} <span style="display:block; font-size:10.5px; color:var(--text-dim);">mcg/gün</span>`;
+  if (kg >= 45) {
+    $('pegfil-dose').innerHTML = `6 mg tek doz`;
+  } else {
+    $('pegfil-dose').innerHTML = `${fmt(kg * 100, 0)} mcg tek doz`;
+  }
+}
+
+/* ============================================================
+   6. TANISAL — MCV bazlı yaklaşım
+   ============================================================ */
+
+function computeMCV() {
+  const mcv = parseFloat($('mcv').value);
+  const age = parseFloat($('age').value);
+  const el = $('mcv-cat');
+  if (!isFinite(mcv) || mcv <= 0) { el.style.display = 'none'; return; }
+
+  // Yaşa göre alt sınır: 70 + yaş (yıl), max 80 (erişkin değeri)
+  // Yaş girilmemişse genel pediatrik yaklaşım
+  let lowerLimit, upperLimit, ageInfo;
+  if (isFinite(age) && age > 0) {
+    if (age < 0.5) {
+      // 0-6 ay: MCV yüksek normal, doğumda 95-115, 6 aya kadar düşer
+      lowerLimit = 75;
+      upperLimit = 110;
+      ageInfo = `0–6 ay (yenidoğan dönemi · doğumda 95–115, 6 aya kadar düşer)`;
+    } else if (age < 2) {
+      lowerLimit = 70;
+      upperLimit = 86;
+      ageInfo = `6 ay – 2 yaş`;
+    } else if (age < 13) {
+      lowerLimit = 70 + Math.floor(age);
+      upperLimit = 95;
+      ageInfo = `Yaşa göre alt sınır: 70 + ${Math.floor(age)} = ${lowerLimit}`;
+    } else {
+      lowerLimit = 80;
+      upperLimit = 100;
+      ageInfo = `Adölesan / erişkin`;
+    }
+  } else {
+    lowerLimit = 80;
+    upperLimit = 100;
+    ageInfo = `<strong>Yaş girilmedi</strong> — erişkin sınırları (80–100) kullanıldı. Pediatride alt sınır <span class="num">70 + yaş (yıl)</span> formülü ile değişir.`;
+  }
+
+  let cls, txt;
+  if (mcv < lowerLimit) {
+    cls = 'warn';
+    txt = `<strong>Mikrositer anemi</strong> (MCV ${fmt(mcv, 0)} · alt sınır ${lowerLimit}). Demir eksikliği en sık · talasemi taşıyıcılığı · kronik hastalık (geç) · kurşun · sideroblastik. RDW yorumla (yüksek → demir, normal → talasemi).`;
+  } else if (mcv <= upperLimit) {
+    cls = 'info';
+    txt = `<strong>Normositer anemi</strong> (MCV ${fmt(mcv, 0)} · yaş aralığı ${lowerLimit}–${upperLimit}). Retikülosit ile alt sınıflama: yüksek → hemoliz/kanama · düşük → kemik iliği baskısı, kronik hastalık, böbrek, endokrin.`;
+  } else {
+    cls = 'warn';
+    txt = `<strong>Makrositer anemi</strong> (MCV ${fmt(mcv, 0)} · üst sınır ${upperLimit}). B12/folat eksikliği · MDS · KC hastalığı · hipotiroidi · ilaç (MTX, hidroksiüre, antiepileptik).`;
+  }
+  el.className = 'alert ' + cls;
+  el.style.display = 'block';
+  el.innerHTML = `${txt}<br><br><span style="font-family:var(--mono); font-size:10.5px; color:var(--text-dim);">${ageInfo}</span>`;
+}
+$('mcv').addEventListener('input', computeMCV);
+$('age').addEventListener('input', computeMCV);
+
+/* ============================================================
+   GENEL HESAP
+   ============================================================ */
+
+function computeAll() {
+  computeBSA();
+  computeFNAlert();
+  computeTLSFluid();
+  computeTransfusion();
+  computeDestek();
+}
+
+$('kg').addEventListener('input', computeAll);
+$('age').addEventListener('input', () => {/* opsiyonel, şimdilik kullanım yok */});
+
+function resetAll() {
+  ['kg', 'age', 'anc', 'fever-start', 'mcv'].forEach(id => $(id).value = '');
+  $('tls-dx').value = '';
+  document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+  document.querySelectorAll('.alert').forEach(a => a.style.display = 'none');
+  computeAll();
+  $('anc-val').textContent = '—';
+  $('anc-cat').textContent = '—';
+  $('anc-cat').className = 'badge mute';
+  $('fever-elapsed').textContent = '—';
+  $('dur-cat').textContent = '—';
+  $('dur-cat').className = 'badge mute';
+}
+
+/* init */
+computeAll();
+</script>
+
+</body>
+</html>

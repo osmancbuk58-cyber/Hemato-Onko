@@ -1,0 +1,25 @@
+{
+  "name": "Onko Cep — Pediatri Hemato-Onko",
+  "short_name": "Onko",
+  "description": "Pediatrik onkoloji cep aracı — FN, TLS, aciller, transfüzyon, destek",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' fill='%230d1117'/%3E%3Ccircle cx='96' cy='96' r='52' fill='none' stroke='%23d4a574' stroke-width='6'/%3E%3Ccircle cx='80' cy='84' r='8' fill='%23d4a574'/%3E%3Ccircle cx='112' cy='84' r='8' fill='%23d4a574'/%3E%3Ccircle cx='96' cy='112' r='8' fill='%23d4a574'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230d1117'/%3E%3Ccircle cx='256' cy='256' r='140' fill='none' stroke='%23d4a574' stroke-width='14'/%3E%3Ccircle cx='212' cy='220' r='22' fill='%23d4a574'/%3E%3Ccircle cx='300' cy='220' r='22' fill='%23d4a574'/%3E%3Ccircle cx='256' cy='300' r='22' fill='%23d4a574'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
